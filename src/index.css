@@ -27,6 +27,19 @@ button {
   @apply cursor-pointer disabled:cursor-default disabled:opacity-60;
 }
 
+/* En el celular, con menú: la página no se desplaza y lo que asome junto a la
+   barra del navegador es blanco, igual que el menú */
+@media (max-width: 767px) {
+  html:has(nav) {
+    background: #fff;
+    overflow: hidden;
+  }
+  html:has(nav) body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
 /* ---------- Avisos de carga ---------- */
 
 /* Cuadritos del calendario que se pintan uno por uno */

@@ -22,6 +22,8 @@ La base de datos calcula `horas` sola: **nunca enviar ese campo**.
 
 ## Diseño responsive
 - Toda la app debe ser responsive: menú inferior por debajo de 768 px y menú lateral izquierdo desde 768 px.
+- Menú del celular: barra blanca de lado a lado, pegada abajo y redondeada solo arriba. No flota ni deja ver contenido detrás. Solo el contenido hace scroll (alto 100dvh), respetando las zonas seguras.
+- Inicio, en este orden: fecha, círculo de horas, faltan/asistidos/faltas, "¿Viniste hoy?" con "Agregar días" y semana. En laptop las horas también van primero.
 - Sin desplazamiento horizontal ni contenido tapado por el menú.
 - Comprobar en 360, 390, 768, 1024 y 1366 px.
 

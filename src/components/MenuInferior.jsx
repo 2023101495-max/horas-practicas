@@ -10,7 +10,7 @@ const opciones = [
 
 export default function MenuInferior() {
   return (
-    <nav className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] mx-auto flex max-w-md gap-1 rounded-3xl bg-white p-2 shadow-lg shadow-primario/10 md:inset-y-0 md:right-auto md:left-0 md:mx-0 md:w-56 md:max-w-none md:flex-col md:gap-2 md:overflow-y-auto md:rounded-none md:p-4">
+    <nav className="flex shrink-0 gap-1 rounded-t-3xl bg-white px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px] shadow-primario/10 md:fixed md:inset-y-0 md:left-0 md:w-56 md:flex-col md:gap-2 md:overflow-y-auto md:rounded-none md:p-4 md:shadow-lg">
       {opciones.map(({ ruta, texto, Icono }) => (
         <NavLink
           key={ruta}

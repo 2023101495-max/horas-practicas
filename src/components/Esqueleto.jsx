@@ -14,17 +14,22 @@ const PANTALLAS = {
     titulo: 'h-24',
     silueta: (
       <>
-        <Tarjeta>
-          <Hueso className="h-6 w-40" />
-          <Hueso className="h-21" />
-          <Hueso className="h-12" />
-        </Tarjeta>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Hueso className="h-70 rounded-3xl" />
-          <Tarjeta>
-            <Hueso className="h-6 w-32" />
-            <Hueso className="h-18" />
-          </Tarjeta>
+          <div className="space-y-4">
+            <Hueso className="h-70 rounded-3xl" />
+            <Hueso className="h-24 rounded-3xl" />
+          </div>
+          <div className="space-y-4">
+            <Tarjeta>
+              <Hueso className="h-6 w-40" />
+              <Hueso className="h-21" />
+              <Hueso className="h-12" />
+            </Tarjeta>
+            <Tarjeta>
+              <Hueso className="h-6 w-32" />
+              <Hueso className="h-18" />
+            </Tarjeta>
+          </div>
         </div>
       </>
     ),
