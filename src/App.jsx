@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
-import { supabase } from './lib/supabaseClient'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import CargaInicial from './components/CargaInicial'
 import MenuInferior from './components/MenuInferior'
+import { useEnLinea } from './lib/useEnLinea'
+import { useSesion } from './lib/useSesion'
+import Bienvenida from './pages/Bienvenida'
 import Calendario from './pages/Calendario'
 import CrearCuenta from './pages/CrearCuenta'
 import Historial from './pages/Historial'
@@ -9,47 +12,74 @@ import Ingreso from './pages/Ingreso'
 import Inicio from './pages/Inicio'
 import Perfil from './pages/Perfil'
 
-export default function App() {
-  // undefined = todavía revisando, null = sin sesión
-  const [sesion, setSesion] = useState(undefined)
+const cajaFormulario = 'mx-auto min-h-dvh max-w-md md:flex md:flex-col md:justify-center md:py-8'
 
+export default function App() {
+  const sesion = useSesion()
+  const enLinea = useEnLinea()
+  const { pathname } = useLocation()
+
+  // Cada pantalla empieza desde arriba
   useEffect(() => {
-    // Avisa al abrir la app y cada vez que alguien entra o sale
-    const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
-      setSesion(nuevaSesion)
-    })
-    return () => data.subscription.unsubscribe()
-  }, [])
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   if (sesion === undefined) {
-    return <p className="p-10 text-center text-tinta-suave">Cargando…</p>
+    return <CargaInicial />
   }
+
+  const sinConexion = !enLinea && (
+    <p role="alert" className="mb-4 rounded-2xl bg-amarillo p-3 text-sm font-bold">
+      Sin conexión. {sesion ? 'Tu sesión sigue abierta; tus datos necesitan internet.' : ''}
+    </p>
+  )
 
   if (!sesion) {
     return (
-      <div className="mx-auto min-h-dvh max-w-md md:flex md:flex-col md:justify-center md:py-8">
-        <Routes>
-          <Route path="/ingreso" element={<Ingreso />} />
-          <Route path="/crear-cuenta" element={<CrearCuenta />} />
-          <Route path="*" element={<Navigate to="/ingreso" replace />} />
-        </Routes>
-      </div>
+      <Routes>
+        <Route path="/" element={<Bienvenida />} />
+        <Route
+          path="/ingreso"
+          element={
+            <div className={cajaFormulario}>
+              <Ingreso />
+            </div>
+          }
+        />
+        <Route
+          path="/crear-cuenta"
+          element={
+            <div className={cajaFormulario}>
+              <CrearCuenta />
+            </div>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     )
   }
 
-  // Desde 768 px se deja a la izquierda el espacio del menú lateral (w-56)
   return (
-    <div className="min-h-dvh md:pl-56">
-      <div className="mx-auto max-w-md px-5 pt-8 pb-32 md:max-w-6xl md:px-8 md:pb-10">
-        <Routes>
-          <Route path="/" element={<Inicio usuarioId={sesion.user.id} />} />
-          <Route path="/calendario" element={<Calendario usuarioId={sesion.user.id} />} />
-          <Route path="/historial" element={<Historial usuarioId={sesion.user.id} />} />
-          <Route path="/perfil" element={<Perfil usuarioId={sesion.user.id} />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+    <>
+      {/* En el celular se desplaza este contenedor y no la página: así la barra del
+          navegador no cambia de tamaño y el menú no se mueve. Desde 768 px se deja
+          a la izquierda el espacio del menú lateral (w-56). */}
+      <div
+        key={pathname}
+        className="h-dvh overflow-y-auto overscroll-contain md:h-auto md:min-h-dvh md:overflow-visible md:pl-56"
+      >
+        <div className="mx-auto max-w-md px-5 pt-8 pb-[calc(8rem+env(safe-area-inset-bottom))] md:max-w-6xl md:px-8 md:pb-10">
+          {sinConexion}
+          <Routes>
+            <Route path="/" element={<Inicio usuarioId={sesion.user.id} />} />
+            <Route path="/calendario" element={<Calendario usuarioId={sesion.user.id} />} />
+            <Route path="/historial" element={<Historial usuarioId={sesion.user.id} />} />
+            <Route path="/perfil" element={<Perfil usuarioId={sesion.user.id} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
       </div>
       <MenuInferior />
-    </div>
+    </>
   )
 }

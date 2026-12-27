@@ -1,13 +1,17 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import Aviso from '../components/Aviso'
+import AgregarDias from '../components/AgregarDias'
+import AvisoCarga from '../components/AvisoCarga'
 import Circulo from '../components/Circulo'
 import EstadoCarga from '../components/EstadoCarga'
-import { guardarDia } from '../lib/asistencias'
+import Notificacion from '../components/Notificacion'
+import { DIAS } from '../lib/dias'
 import { diaSemana, formatear, hoyLima, mayuscula, sumarDias } from '../lib/fechas'
 import { fechaEstimada, resumir } from '../lib/resumen'
 import { TIPOS } from '../lib/tipos'
 import { useDatos } from '../lib/useDatos'
 import { useHoy } from '../lib/useHoy'
+import { useRegistrarDia } from '../lib/useRegistrarDia'
 
 const botonesHoy = [
   { tipo: 'completo', texto: 'Completo', horas: 8, color: 'bg-lila-suave' },
@@ -17,11 +21,16 @@ const botonesHoy = [
 
 export default function Inicio({ usuarioId }) {
   const hoy = useHoy()
-  const { datos, error, recargar } = useDatos(usuarioId)
-  const [guardando, setGuardando] = useState(false)
-  const [errorGuardar, setErrorGuardar] = useState('')
+  const { datos, error, guardando, recargar } = useDatos(usuarioId)
+  const { aviso, cerrarAviso, mostrar, marcar } = useRegistrarDia(usuarioId)
+  // null = cerrada; si no, indica si es la carga de la primera vez
+  const [agregando, setAgregando] = useState(null)
+  const claveYaEmpezo = `sin-empezar-${usuarioId}`
+  const [aunNoEmpieza, setAunNoEmpieza] = useState(
+    () => localStorage.getItem(claveYaEmpezo) === '1',
+  )
 
-  if (!datos) return <EstadoCarga error={error} recargar={recargar} />
+  if (!datos) return <EstadoCarga pantalla="inicio" error={error} recargar={recargar} />
 
   const { perfil, asistencias } = datos
   const registros = new Map(asistencias.map((a) => [a.fecha, a]))
@@ -36,36 +45,92 @@ export default function Inicio({ usuarioId }) {
   })
   const registroHoy = registros.get(hoy)
 
-  const lunes = sumarDias(hoy, 1 - diaSemana(hoy))
-  const semana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)).filter(
+  // Semana de domingo a sábado (solo cambia el orden en pantalla)
+  const domingo = sumarDias(hoy, -(diaSemana(hoy) % 7))
+  const semana = DIAS.map((_, i) => sumarDias(domingo, i)).filter(
     (f) => perfil.dias_asistencia.includes(diaSemana(f)) || registros.has(f),
   )
 
-  async function marcarHoy(tipo) {
-    setGuardando(true)
-    setErrorGuardar('')
-    // Sin "nota": si hoy ya tenía una, se conserva
-    const { error } = await guardarDia(usuarioId, hoyLima(), tipo)
-    if (error) setErrorGuardar('No se pudo guardar. Inténtalo otra vez.')
-    else await recargar()
-    setGuardando(false)
-  }
+  // Sin "nota": si hoy ya tenía una, se conserva
+  const marcarHoy = (tipo) => marcar(hoyLima(), tipo)
 
   return (
     <main className="space-y-4 md:mx-auto md:max-w-xl lg:max-w-none">
       <header>
-        <p className="font-bold text-tinta-suave">
-          {mayuscula(formatear(hoy, { weekday: 'long', day: 'numeric', month: 'long' })).replace(
-            ',',
-            '',
-          )}
+        <h1 className="font-bold text-tinta-suave">Practihoras</h1>
+        <p className="text-4xl leading-tight font-extrabold md:text-5xl">
+          {mayuscula(formatear(hoy, { weekday: 'long' }))} {Number(hoy.slice(8))}
         </p>
-        <h1 className="text-3xl font-extrabold">Mis prácticas</h1>
+        <p className="text-lg font-bold text-tinta-suave">
+          de {formatear(hoy, { month: 'long' }).toLowerCase()} de {hoy.slice(0, 4)}
+        </p>
       </header>
-      {error && <Aviso>{error}</Aviso>}
+      {error && <AvisoCarga recargar={recargar} />}
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start xl:grid-cols-3 xl:grid-rows-none">
-        <div className="min-w-0 space-y-4 lg:row-span-2 xl:row-span-1">
+      <section className="min-w-0 space-y-3 rounded-3xl bg-white p-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-lg font-extrabold">¿Viniste hoy?</h2>
+          <span className="text-sm font-bold text-tinta-suave">
+            {registroHoy
+              ? TIPOS[registroHoy.tipo].titulo
+              : feriados.has(hoy)
+                ? 'Hoy es feriado'
+                : 'Sin registrar'}
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {botonesHoy.map((b) => (
+            <button
+              key={b.tipo}
+              disabled={Boolean(guardando)}
+              onClick={() => marcarHoy(b.tipo)}
+              aria-pressed={registroHoy?.tipo === b.tipo}
+              className={`rounded-2xl border-2 py-4 ${b.color} ${
+                registroHoy?.tipo === b.tipo ? 'border-primario' : 'border-transparent'
+              }`}
+            >
+              <span className="block font-extrabold">
+                {guardando?.fecha === hoy && guardando.tipo === b.tipo ? 'Guardando…' : b.texto}
+              </span>
+              <span className="text-sm font-bold">{b.horas} horas</span>
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={() => setAgregando({ primeraVez: false })}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-lila-suave py-3 font-extrabold text-primario"
+        >
+          <Plus size={18} aria-hidden="true" />
+          Agregar días
+        </button>
+      </section>
+
+      {asistencias.length === 0 && !aunNoEmpieza && (
+        <section className="space-y-3 rounded-3xl bg-amarillo p-4">
+          <h2 className="text-lg font-extrabold">¿Ya empezaste tus prácticas?</h2>
+          <p className="text-sm font-semibold">Puedes cargar de una vez los días anteriores.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button
+              onClick={() => setAgregando({ primeraVez: true })}
+              className="rounded-2xl bg-primario py-3 font-extrabold text-white"
+            >
+              Sí, cargar días
+            </button>
+            <button
+              onClick={() => {
+                localStorage.setItem(claveYaEmpezo, '1')
+                setAunNoEmpieza(true)
+              }}
+              className="rounded-2xl bg-white py-3 font-extrabold text-primario"
+            >
+              Todavía no
+            </button>
+          </div>
+        </section>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <div className="min-w-0 space-y-4">
           <section className="space-y-4 rounded-3xl bg-lila p-5 text-center">
             <Circulo avance={avance} horas={horas} meta={perfil.meta_horas} />
             <p className="text-lg font-semibold">
@@ -104,36 +169,6 @@ export default function Inicio({ usuarioId }) {
         </div>
 
         <section className="min-w-0 space-y-3 rounded-3xl bg-white p-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-lg font-extrabold">¿Viniste hoy?</h2>
-            <span className="text-sm font-bold text-tinta-suave">
-              {registroHoy
-                ? TIPOS[registroHoy.tipo].titulo
-                : feriados.has(hoy)
-                  ? 'Hoy es feriado'
-                  : 'Sin registrar'}
-            </span>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {botonesHoy.map((b) => (
-              <button
-                key={b.tipo}
-                disabled={guardando}
-                onClick={() => marcarHoy(b.tipo)}
-                aria-pressed={registroHoy?.tipo === b.tipo}
-                className={`rounded-2xl border-2 py-4 ${b.color} ${
-                  registroHoy?.tipo === b.tipo ? 'border-primario' : 'border-transparent'
-                }`}
-              >
-                <span className="block font-extrabold">{b.texto}</span>
-                <span className="text-sm font-bold">{b.horas} horas</span>
-              </button>
-            ))}
-          </div>
-          {errorGuardar && <Aviso>{errorGuardar}</Aviso>}
-        </section>
-
-        <section className="min-w-0 space-y-3 rounded-3xl bg-white p-4">
           <h2 className="text-lg font-extrabold">Esta semana</h2>
           <ul className="flex gap-1.5 text-center">
             {semana.map((fecha) => {
@@ -164,6 +199,21 @@ export default function Inicio({ usuarioId }) {
           </ul>
         </section>
       </div>
+
+      {agregando && (
+        <AgregarDias
+          usuarioId={usuarioId}
+          datos={datos}
+          hoy={hoy}
+          primeraVez={agregando.primeraVez}
+          cerrar={() => setAgregando(null)}
+          alGuardar={async (texto) => {
+            await recargar()
+            mostrar({ texto })
+          }}
+        />
+      )}
+      {aviso && <Notificacion {...aviso} cerrar={cerrarAviso} />}
     </main>
   )
 }

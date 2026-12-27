@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabaseClient'
 import Aviso from './Aviso'
 import Campo from './Campo'
 
-export default function EditarPerfil({ usuarioId, perfil, cerrar, recargar }) {
+export default function EditarPerfil({ usuarioId, perfil, cerrar, recargar, alGuardar }) {
   const [nombre, setNombre] = useState(perfil.nombre)
   const [empresa, setEmpresa] = useState(perfil.empresa)
   const [meta, setMeta] = useState(String(perfil.meta_horas))
@@ -44,13 +44,24 @@ export default function EditarPerfil({ usuarioId, perfil, cerrar, recargar }) {
       return
     }
     await recargar()
+    alGuardar()
     cerrar()
   }
 
   return (
     <form onSubmit={guardar} className="space-y-4 rounded-3xl bg-white p-5">
-      <Campo etiqueta="Nombre" pattern=".*\S.*" value={nombre} onChange={(e) => setNombre(e.target.value)} />
-      <Campo etiqueta="Empresa" required={false} value={empresa} onChange={(e) => setEmpresa(e.target.value)} />
+      <Campo
+        etiqueta="Nombre"
+        pattern=".*\S.*"
+        value={nombre}
+        onChange={(e) => setNombre(e.target.value)}
+      />
+      <Campo
+        etiqueta="Empresa"
+        required={false}
+        value={empresa}
+        onChange={(e) => setEmpresa(e.target.value)}
+      />
       <Campo
         etiqueta="Meta de horas"
         type="number"
@@ -90,7 +101,10 @@ export default function EditarPerfil({ usuarioId, perfil, cerrar, recargar }) {
 
       {error && <Aviso>{error}</Aviso>}
 
-      <button disabled={guardando} className="w-full rounded-2xl bg-primario py-3 font-extrabold text-white">
+      <button
+        disabled={guardando}
+        className="w-full rounded-2xl bg-primario py-3 font-extrabold text-white"
+      >
         {guardando ? 'Guardando…' : 'Guardar cambios'}
       </button>
       <button type="button" onClick={cerrar} className="w-full py-2 font-extrabold text-primario">

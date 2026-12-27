@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import Aviso from '../components/Aviso'
+import { useCallback, useState } from 'react'
+import AvisoCarga from '../components/AvisoCarga'
 import EditarPerfil from '../components/EditarPerfil'
 import EstadoCarga from '../components/EstadoCarga'
+import Notificacion from '../components/Notificacion'
 import { DIAS } from '../lib/dias'
 import { formatear } from '../lib/fechas'
 import { supabase } from '../lib/supabaseClient'
@@ -10,13 +11,18 @@ import { useDatos } from '../lib/useDatos'
 export default function Perfil({ usuarioId }) {
   const { datos, error, recargar } = useDatos(usuarioId)
   const [editando, setEditando] = useState(false)
+  const [guardado, setGuardado] = useState(false)
+  const cerrarAviso = useCallback(() => setGuardado(false), [])
   const perfil = datos?.perfil
+
+  if (!perfil) {
+    return <EstadoCarga pantalla="perfil" error={error} recargar={recargar} />
+  }
 
   return (
     <main className="space-y-4 md:mx-auto md:max-w-xl lg:max-w-4xl">
       <h1 className="text-3xl font-extrabold">Perfil</h1>
-      {!perfil && <EstadoCarga error={error} recargar={recargar} />}
-      {perfil && error && <Aviso>{error}</Aviso>}
+      {error && <AvisoCarga recargar={recargar} />}
 
       {perfil && editando && (
         <div className="lg:mx-auto lg:max-w-xl">
@@ -25,6 +31,7 @@ export default function Perfil({ usuarioId }) {
             perfil={perfil}
             cerrar={() => setEditando(false)}
             recargar={recargar}
+            alGuardar={() => setGuardado(true)}
           />
         </div>
       )}
@@ -98,6 +105,7 @@ export default function Perfil({ usuarioId }) {
       >
         Cerrar sesión
       </button>
+      {guardado && <Notificacion texto="Guardado" cerrar={cerrarAviso} />}
     </main>
   )
 }

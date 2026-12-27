@@ -30,8 +30,10 @@ export default function Ingreso() {
     <>
       <Portada />
       <main className="px-5 py-8">
-        <h1 className="text-3xl font-extrabold">Mis prácticas</h1>
-        <p className="mt-1 font-semibold text-tinta-suave">Registra tus días y mira cuánto te falta.</p>
+        <h1 className="text-3xl font-extrabold">Practihoras</h1>
+        <p className="mt-1 font-semibold text-tinta-suave">
+          Registra tus días y mira cuánto te falta.
+        </p>
 
         <form onSubmit={ingresar} className="mt-5 space-y-4">
           <Campo

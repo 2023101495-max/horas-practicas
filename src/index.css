@@ -26,3 +26,44 @@ body {
 button {
   @apply cursor-pointer disabled:cursor-default disabled:opacity-60;
 }
+
+/* ---------- Avisos de carga ---------- */
+
+/* Cuadritos del calendario que se pintan uno por uno */
+.pinta {
+  animation: pintar 1.8s ease-in-out infinite both;
+}
+@keyframes pintar {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30%,
+  75% {
+    opacity: 1;
+  }
+}
+
+/* Silueta con brillo suave */
+.hueso {
+  background: linear-gradient(100deg, var(--color-vacio) 40%, #fff 50%, var(--color-vacio) 60%) 0 0 /
+    300% 100%;
+  animation: brillo 1.6s linear infinite;
+}
+@keyframes brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Si el celular pide reducir el movimiento, todo queda quieto */
+@media (prefers-reduced-motion: reduce) {
+  .pinta,
+  .hueso,
+  .animate-pulse {
+    animation: none;
+  }
+}

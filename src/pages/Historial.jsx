@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Aviso from '../components/Aviso'
+import AvisoCarga from '../components/AvisoCarga'
 import EstadoCarga from '../components/EstadoCarga'
 import { formatear, nombreMes } from '../lib/fechas'
 import { TIPOS } from '../lib/tipos'
@@ -18,7 +18,7 @@ export default function Historial({ usuarioId }) {
   const [tipo, setTipo] = useState('')
   const [mes, setMes] = useState('')
 
-  if (!datos) return <EstadoCarga error={error} recargar={recargar} />
+  if (!datos) return <EstadoCarga pantalla="historial" error={error} recargar={recargar} />
 
   // Ya vienen ordenadas de la más reciente a la más antigua
   const meses = [...new Set(datos.asistencias.map((a) => a.fecha.slice(0, 7)))]
@@ -29,7 +29,7 @@ export default function Historial({ usuarioId }) {
   return (
     <main className="space-y-4 md:mx-auto md:max-w-2xl lg:max-w-5xl">
       <h1 className="text-3xl font-extrabold">Historial</h1>
-      {error && <Aviso>{error}</Aviso>}
+      {error && <AvisoCarga recargar={recargar} />}
 
       <label className="block md:max-w-xs">
         <span className="sr-only">Mes</span>

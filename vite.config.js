@@ -12,8 +12,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Mis prácticas',
-        short_name: 'Prácticas',
+        name: 'Practihoras',
+        short_name: 'Practihoras',
         description: 'Registra tus horas de prácticas',
         lang: 'es',
         start_url: '/',

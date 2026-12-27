@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import Aviso from '../components/Aviso'
 import Campo from '../components/Campo'
 import Portada from '../components/Portada'
 import { mensajeDeError } from '../lib/erroresAuth'
@@ -8,14 +9,20 @@ import { supabase } from '../lib/supabaseClient'
 export default function CrearCuenta() {
   const [nombre, setNombre] = useState('')
   const [correo, setCorreo] = useState('')
+  const [correo2, setCorreo2] = useState('')
+  const [revisarCoincidencia, setRevisarCoincidencia] = useState(false)
   const [clave, setClave] = useState('')
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [revisaCorreo, setRevisaCorreo] = useState(false)
 
+  const normalizar = (texto) => texto.trim().toLowerCase()
+  const noCoinciden = normalizar(correo) !== normalizar(correo2)
+
   async function registrar(evento) {
     evento.preventDefault()
     setError('')
+    if (noCoinciden) return setRevisarCoincidencia(true)
     setEnviando(true)
     const { data, error } = await supabase.auth.signUp({
       email: correo,
@@ -68,6 +75,16 @@ export default function CrearCuenta() {
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
             />
+            <Campo
+              etiqueta="Repite tu correo"
+              type="email"
+              autoComplete="off"
+              placeholder="tucorreo@ejemplo.com"
+              value={correo2}
+              onChange={(e) => setCorreo2(e.target.value)}
+              onBlur={() => setRevisarCoincidencia(correo2 !== '')}
+            />
+            {revisarCoincidencia && noCoinciden && <Aviso>Los correos no coinciden.</Aviso>}
             <Campo
               etiqueta="Contraseña"
               type="password"

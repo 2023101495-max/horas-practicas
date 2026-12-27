@@ -11,3 +11,12 @@ export function guardarDia(usuarioId, fecha, tipo, nota) {
 export function borrarDia(usuarioId, fecha) {
   return supabase.from('asistencias').delete().eq('usuario_id', usuarioId).eq('fecha', fecha)
 }
+
+// Carga varios días de una vez. Los que ya existen se dejan como están.
+export function agregarDias(usuarioId, fechas, tipo) {
+  const filas = fechas.map((fecha) => ({ usuario_id: usuarioId, fecha, tipo }))
+  return supabase
+    .from('asistencias')
+    .upsert(filas, { onConflict: 'usuario_id,fecha', ignoreDuplicates: true })
+    .select('fecha')
+}
